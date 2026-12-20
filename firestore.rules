@@ -2,7 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /events/{eventId} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if request.auth != null
+        && resource.data.ownerId == request.auth.uid;
       allow create: if request.auth != null
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.envelopes is list
@@ -14,6 +16,7 @@ service cloud.firestore {
         allow read: if true;
         allow create: if get(/databases/$(database)/documents/events/$(eventId)).data.status == 'open'
           && request.resource.data.index is int
+          && claimId == string(request.resource.data.index)
           && request.resource.data.index >= 0
           && request.resource.data.index < get(/databases/$(database)/documents/events/$(eventId)).data.envelopes.size()
           && request.resource.data.amount == get(/databases/$(database)/documents/events/$(eventId)).data.envelopes[request.resource.data.index]
@@ -21,7 +24,9 @@ service cloud.firestore {
           && request.resource.data.name.size() >= 1
           && request.resource.data.name.size() <= 40
           && (request.resource.data.uid == null
-            || (request.auth != null && request.resource.data.uid == request.auth.uid));
+            || (request.auth != null && request.resource.data.uid == request.auth.uid))
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.keys().hasOnly(['index', 'amount', 'name', 'uid', 'createdAt']);
         allow update, delete: if request.auth != null
           && get(/databases/$(database)/documents/events/$(eventId)).data.ownerId == request.auth.uid;
       }
