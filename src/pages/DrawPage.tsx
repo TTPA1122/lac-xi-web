@@ -142,7 +142,7 @@ export function DrawPage({ user, authReady }: { user: User | null; authReady: bo
   if (myClaim && !showingReveal) {
     return (
       <main className="page-shell inner-page centered-page recipient-page">
-        <Link className="back-link" to="/">Lắc Xì · Tết Bính Ngọ</Link>
+        <Link className="back-link" to="/">Lì Xì · Tết Bính Ngọ</Link>
         <div className="recipient-result">
           <div className="summary-illustration"><Blossom /><span>✦</span></div>
           <span className="eyebrow">LỘC CỦA BẠN</span>
@@ -166,7 +166,7 @@ export function DrawPage({ user, authReady }: { user: User | null; authReady: bo
 
   return (
     <main className="page-shell inner-page draw-link-page">
-      <Link className="back-link" to="/">Lắc Xì · Tết Bính Ngọ</Link>
+      <Link className="back-link" to="/">Lì Xì · Tết Bính Ngọ</Link>
       <div className="page-heading compact-heading">
         <span className="eyebrow"><i /> MỘT CHÚT LỘC XUÂN <i /></span>
         <h1>{event.title}</h1>

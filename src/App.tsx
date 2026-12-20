@@ -43,9 +43,9 @@ function Header({ user, ready }: AuthState) {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link className="brand" to="/" aria-label="Lắc Xì - Trang chủ">
+        <Link className="brand" to="/" aria-label="Lì Xì - Trang chủ">
           <span className="brand-mark"><span>Lộc</span></span>
-          <span>Lắc Xì<small>Tết Bính Ngọ 2026</small></span>
+          <span>Lì Xì<small>Tết Bính Ngọ 2026</small></span>
         </Link>
         <div className="header-tools">
           <button className={`music-toggle${musicOn ? ' is-on' : ''}`} onClick={toggleMusic} type="button" aria-label={musicOn ? 'Tắt nhạc' : 'Bật nhạc'}>

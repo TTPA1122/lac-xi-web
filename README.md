@@ -1,4 +1,4 @@
-# Lắc Xì
+# Lì Xì
 
 Minigame lì xì ngày Tết bằng tiếng Việt — trao lộc, mở bao bất ngờ và cùng nhau đón một mùa xuân vui vẻ. Ứng dụng dùng React 18, Vite, TypeScript và Firebase; chơi nhanh trên cùng thiết bị không cần Firebase hay đăng nhập.
 
