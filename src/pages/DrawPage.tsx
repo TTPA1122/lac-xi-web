@@ -7,10 +7,11 @@ import { claimEnvelope, loadEvent, watchClaims, type EventClaim, type LuckyEvent
 import { hasFirebaseConfig } from '../lib/firebase'
 import { formatMoney } from '../lib/envelopes'
 import { playFanSound } from '../lib/audio'
+import { readStorage, writeStorage } from '../lib/storage'
 
 function savedClaim(eventId: string): EventClaim | null {
   try {
-    const value = localStorage.getItem(`lacxi:claim:${eventId}`)
+    const value = readStorage(`lacxi:claim:${eventId}`)
     return value ? (JSON.parse(value) as EventClaim) : null
   } catch {
     return null
@@ -18,7 +19,7 @@ function savedClaim(eventId: string): EventClaim | null {
 }
 
 function saveClaim(eventId: string, claim: EventClaim) {
-  localStorage.setItem(`lacxi:claim:${eventId}`, JSON.stringify(claim))
+  writeStorage(`lacxi:claim:${eventId}`, JSON.stringify(claim))
 }
 
 export function DrawPage({ user, authReady }: { user: User | null; authReady: boolean }) {
@@ -153,11 +154,11 @@ export function DrawPage({ user, authReady }: { user: User | null; authReady: bo
     )
   }
 
-  if (event.status === 'closed') {
+  if (event.status === 'closed' && !showingReveal) {
     return <main className="page-shell inner-page centered-page"><div className="empty-state"><span className="empty-icon">✧</span><h1>Lượt lì xì đã khép lại</h1><p>Người tổ chức đã tạm đóng lượt lì xì này. Hẹn bạn vào mùa xuân sau nhé!</p></div></main>
   }
 
-  if (!remainingCards.length) {
+  if (!remainingCards.length && !showingReveal) {
     return <main className="page-shell inner-page centered-page"><div className="empty-state"><span className="empty-icon">✿</span><h1>Tất cả bao đã có chủ</h1><p>Những chiếc bao may mắn đã được rút hết rồi.</p></div></main>
   }
 
