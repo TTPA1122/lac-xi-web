@@ -1,122 +1,130 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
+import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import type { User } from 'firebase/auth'
+import { EventDetailPage } from './pages/EventDetailPage'
+import { DrawPage } from './pages/DrawPage'
+import { HomePage } from './pages/HomePage'
+import { HostPage } from './pages/HostPage'
+import { QuickPage } from './pages/QuickPage'
+import { hasFirebaseConfig, signInWithGoogle, signOutUser, watchAuth } from './lib/firebase'
+import { isMusicEnabled, setMusicEnabled } from './lib/audio'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+type AuthState = {
+  user: User | null
+  ready: boolean
+}
+
+function Header({ user, ready }: AuthState) {
+  const [musicOn, setMusicOn] = useState(() => isMusicEnabled())
+  const configured = hasFirebaseConfig()
+
+  useEffect(() => {
+    if (!isMusicEnabled()) return
+    const resumeMusic = () => {
+      window.removeEventListener('pointerdown', resumeMusic)
+      window.removeEventListener('keydown', resumeMusic)
+      if (isMusicEnabled()) setMusicEnabled(true)
+    }
+    window.addEventListener('pointerdown', resumeMusic)
+    window.addEventListener('keydown', resumeMusic)
+    return () => {
+      window.removeEventListener('pointerdown', resumeMusic)
+      window.removeEventListener('keydown', resumeMusic)
+    }
+  }, [])
+
+  function toggleMusic() {
+    const next = !musicOn
+    setMusicOn(next)
+    setMusicEnabled(next)
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <header className="site-header">
+      <div className="header-inner">
+        <Link className="brand" to="/" aria-label="Lắc Xì - Trang chủ">
+          <span className="brand-mark"><span>Lộc</span></span>
+          <span>Lắc Xì<small>Tết Bính Ngọ 2026</small></span>
+        </Link>
+        <div className="header-tools">
+          <button className={`music-toggle${musicOn ? ' is-on' : ''}`} onClick={toggleMusic} type="button" aria-label={musicOn ? 'Tắt nhạc' : 'Bật nhạc'}>
+            <span className="music-icon" aria-hidden="true">{musicOn ? '♫' : '♪'}</span>
+            <span className="music-label">{musicOn ? 'Nhạc đang bật' : 'Bật nhạc'}</span>
+          </button>
+          <span className="header-divider" />
+          {user ? (
+            <div className="account-state">
+              {user.photoURL ? <img src={user.photoURL} alt="" /> : <span className="user-initial">{(user.displayName ?? user.email ?? 'B').charAt(0).toUpperCase()}</span>}
+              <span className="account-name">{user.displayName ?? user.email}</span>
+              <button className="logout-button" type="button" onClick={() => void signOutUser()}>Đăng xuất</button>
+            </div>
+          ) : (
+            <button
+              className="login-button"
+              type="button"
+              disabled={!configured || (!ready && !window.location.hash.includes('/quick'))}
+              onClick={() => void signInWithGoogle()}
+              title={configured ? 'Đăng nhập bằng Google' : 'Chưa cấu hình Firebase'}
+            >
+              <span aria-hidden="true">↗</span> {configured ? 'Đăng nhập' : 'Chưa đăng nhập'}
+            </button>
+          )}
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      </div>
+    </header>
   )
 }
 
-export default App
+function RoutedApp() {
+  const location = useLocation()
+  const configured = hasFirebaseConfig()
+  const [auth, setAuth] = useState<AuthState>({ user: null, ready: false })
+
+  useEffect(() => {
+    if (!configured || location.pathname === '/quick') return
+    let active = true
+    let unsubscribe: (() => void) | undefined
+    void watchAuth((user) => {
+      if (active) setAuth({ user, ready: true })
+    })
+      .then((stop) => {
+        if (active) unsubscribe = stop
+        else stop()
+      })
+      .catch(() => {
+        if (active) setAuth({ user: null, ready: true })
+      })
+    return () => {
+      active = false
+      unsubscribe?.()
+    }
+  }, [configured, location.pathname])
+
+  const routeAuth = !configured || location.pathname === '/quick'
+    ? { user: null, ready: true }
+    : auth
+
+  return (
+    <div className="app-shell">
+      <Header {...routeAuth} />
+      <Routes>
+        <Route path="/" element={<HomePage firebaseReady={configured} />} />
+        <Route path="/quick" element={<QuickPage />} />
+        <Route path="/host" element={<HostPage user={routeAuth.user} authReady={routeAuth.ready} />} />
+        <Route path="/host/:eventId" element={<EventDetailPage user={routeAuth.user} />} />
+        <Route path="/draw/:eventId" element={<DrawPage user={routeAuth.user} authReady={routeAuth.ready} />} />
+        <Route path="*" element={<HomePage firebaseReady={configured} />} />
+      </Routes>
+      <footer className="site-footer"><span>✿</span> Chúc mừng năm mới, vạn sự như ý <span>✿</span></footer>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <RoutedApp />
+    </HashRouter>
+  )
+}
