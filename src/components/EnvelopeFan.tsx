@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { playPullSound, playRevealSound } from '../lib/audio'
 import { formatMoney } from '../lib/envelopes'
 import { EnvelopeBack } from './TetArt'
@@ -19,6 +19,9 @@ type EnvelopeFanProps = {
   continueLabel?: string
 }
 
+const CARD_HEIGHT_RATIO = 166 / 120
+const FAN_PIVOT_SCALE = 2.5
+
 export function EnvelopeFan({
   cards,
   onPick,
@@ -27,6 +30,8 @@ export function EnvelopeFan({
   onContinue,
   continueLabel = 'Đóng',
 }: EnvelopeFanProps) {
+  const fanStageRef = useRef<HTMLDivElement>(null)
+  const [stageWidth, setStageWidth] = useState(0)
   const [pickedCard, setPickedCard] = useState<FanCard | null>(null)
   const [flipped, setFlipped] = useState(false)
   const [revealed, setRevealed] = useState(false)
@@ -36,6 +41,18 @@ export function EnvelopeFan({
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     [],
   )
+
+  useEffect(() => {
+    const fanStage = fanStageRef.current
+    if (!fanStage || typeof ResizeObserver === 'undefined') return
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      if (entry) setStageWidth(entry.contentRect.width)
+    })
+    observer.observe(fanStage)
+    return () => observer.disconnect()
+  }, [])
 
   function dismiss() {
     setPickedCard(null)
@@ -75,13 +92,31 @@ export function EnvelopeFan({
     }
   }
 
-  const availableFanWidth = typeof window === 'undefined' ? 310 : Math.min(310, window.innerWidth * 0.75)
-  const fanStep = cards.length > 1 ? Math.min(27, availableFanWidth / (cards.length - 1)) : 0
-  const fanAngles = cards.length > 1 ? Math.min(78, 30 + cards.length * 1.25) : 0
+  const spreadAngle = cards.length <= 1
+    ? 0
+    : cards.length <= 3
+      ? (cards.length - 1) * 10
+      : Math.min(120, 20 + (cards.length - 3) * 3.2)
+  const halfAngle = spreadAngle * Math.PI / 360
+  const pivotScale = cards.length > 1 ? FAN_PIVOT_SCALE : 1
+  const horizontalExtent =
+    pivotScale * CARD_HEIGHT_RATIO * Math.sin(halfAngle) + 0.5 * Math.cos(halfAngle)
+  const maxCardWidth = stageWidth > 0
+    ? Math.max(32, (stageWidth - 20) / (2 * horizontalExtent))
+    : 36
+  const cardWidth = Math.min(92, maxCardWidth)
+  const cardHeight = cardWidth * CARD_HEIGHT_RATIO
+  const fanStageHeight = cardHeight * pivotScale + 20
+  const fanPivotOffset = cardHeight * (pivotScale - 1)
 
   return (
     <div className="fan-wrap">
-      <div className="fan-stage" aria-label={`${cards.length} bao lì xì còn lại`}>
+      <div
+        className="fan-stage"
+        ref={fanStageRef}
+        style={{ height: `${fanStageHeight}px` }}
+        aria-label={`${cards.length} bao lì xì còn lại`}
+      >
         {cards.map((card, index) => (
           <button
             className={`envelope-card${pickedCard?.index === card.index ? ' is-picked' : ''}`}
@@ -91,8 +126,10 @@ export function EnvelopeFan({
             aria-label={`Rút bao lì xì số ${index + 1}`}
             onClick={() => void pick(card)}
             style={{
-              '--fan-shift': `${(index - (cards.length - 1) / 2) * fanStep}px`,
-              '--fan-angle': `${cards.length > 1 ? ((index / (cards.length - 1)) - 0.5) * fanAngles : 0}deg`,
+              '--fan-angle': `${cards.length > 1 ? ((index / (cards.length - 1)) - 0.5) * spreadAngle : 0}deg`,
+              '--fan-card-width': `${cardWidth}px`,
+              '--fan-pivot-offset': `${fanPivotOffset}px`,
+              '--fan-pivot-y': `${pivotScale * 100}%`,
               zIndex: index + 1,
             } as CSSProperties}
           >

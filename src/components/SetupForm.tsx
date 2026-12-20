@@ -93,7 +93,7 @@ export function SetupForm({
           type="button"
           onClick={() => setRows((current) => [...current, { amount: 0, count: 1 }])}
         >
-          <span aria-hidden="true">＋</span> Thêm mệnh giá
+          <span aria-hidden="true">+</span> Thêm mệnh giá
         </button>
       </div>
 

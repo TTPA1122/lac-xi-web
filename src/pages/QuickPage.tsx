@@ -76,11 +76,17 @@ export function QuickPage() {
 
   return (
     <main className="page-shell inner-page quick-page">
+      <Link className="back-link" to="/">← Trang chủ</Link>
       <div className="page-heading">
-        <Link className="back-link" to="/">← Trang chủ</Link>
         <span className="eyebrow"><i /> CHƠI CÙNG NHAU <i /></span>
         <h1>{showForm ? 'Lì xì nhanh' : isSummary ? 'Niềm vui đầu năm' : 'Chọn một bao nhé!'}</h1>
-        <p>{showForm ? 'Thiết lập ngân sách và cùng nhau khám phá những chiếc bao may mắn.' : 'Chạm vào chiếc bao bạn thích để nhận lộc đầu năm.'}</p>
+        <p>
+          {showForm
+            ? 'Thiết lập ngân sách và cùng nhau khám phá những chiếc bao may mắn.'
+            : isSummary
+              ? 'Tổng kết các bao lì xì đã mở.'
+              : 'Chạm vào chiếc bao bạn thích để nhận lộc đầu năm.'}
+        </p>
       </div>
 
       {showForm ? (
