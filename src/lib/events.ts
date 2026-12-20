@@ -23,6 +23,8 @@ export type EventClaim = {
   createdAt: unknown
 }
 
+export const EVENT_RETENTION_DAYS = 30
+
 type EventInput = {
   title: string
   budget: number
@@ -47,6 +49,11 @@ export async function createEvent({ title, budget, rows, envelopes, user }: Even
   return eventRef.id
 }
 
+export function isEventExpired(createdAt: unknown, now = Date.now()): boolean {
+  const millis = timestampValue(createdAt)
+  return millis !== 0 && now - millis > EVENT_RETENTION_DAYS * 86_400_000
+}
+
 export async function loadEvents(ownerId: string): Promise<LuckyEvent[]> {
   const { db, firestoreSdk } = await getFirebaseServices()
   const snapshot = await firestoreSdk.getDocs(
@@ -55,9 +62,14 @@ export async function loadEvents(ownerId: string): Promise<LuckyEvent[]> {
       firestoreSdk.where('ownerId', '==', ownerId),
     ),
   )
-  return snapshot.docs
-    .map((document) => ({ id: document.id, ...document.data() }) as LuckyEvent)
-    .sort((a, b) => timestampValue(b.createdAt) - timestampValue(a.createdAt))
+  const events = snapshot.docs.map((document) => ({ id: document.id, ...document.data() }) as LuckyEvent)
+  const expired: LuckyEvent[] = []
+  const kept: LuckyEvent[] = []
+  for (const event of events) {
+    (isEventExpired(event.createdAt) ? expired : kept).push(event)
+  }
+  await Promise.allSettled(expired.map((event) => deleteEvent(event.id)))
+  return kept.sort((a, b) => timestampValue(b.createdAt) - timestampValue(a.createdAt))
 }
 
 export async function loadEvent(eventId: string): Promise<LuckyEvent | null> {
