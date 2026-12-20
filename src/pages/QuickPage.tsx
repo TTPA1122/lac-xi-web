@@ -6,6 +6,7 @@ import { Blossom } from '../components/TetArt'
 import { playFanSound } from '../lib/audio'
 import { expandEnvelopePool, formatMoney, type EnvelopeRow } from '../lib/envelopes'
 import { shuffle } from '../lib/random'
+import { readStorage, removeStorage, writeStorage } from '../lib/storage'
 
 type QuickDraw = {
   index: number
@@ -25,10 +26,10 @@ const STORAGE_KEY = 'lacxi:quick-session'
 
 function restoreSession(): QuickSession | null {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY)
+    const saved = readStorage(STORAGE_KEY)
     return saved ? (JSON.parse(saved) as QuickSession) : null
   } catch {
-    localStorage.removeItem(STORAGE_KEY)
+    removeStorage(STORAGE_KEY)
     return null
   }
 }
@@ -44,7 +45,7 @@ export function QuickPage() {
   )
 
   useEffect(() => {
-    if (session) localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
+    if (session) writeStorage(STORAGE_KEY, JSON.stringify(session))
   }, [session])
 
   function startSession({ budget, rows }: { budget: number; rows: EnvelopeRow[] }) {
@@ -66,7 +67,7 @@ export function QuickPage() {
   }
 
   function resetSession() {
-    localStorage.removeItem(STORAGE_KEY)
+    removeStorage(STORAGE_KEY)
     setSession(null)
     setSummaryVisible(false)
   }

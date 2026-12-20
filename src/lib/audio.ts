@@ -1,3 +1,5 @@
+import { readStorage, writeStorage } from './storage'
+
 const MUSIC_KEY = 'lacxi:music'
 const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33, 783.99]
 let audioContext: AudioContext | null = null
@@ -38,11 +40,11 @@ function playMelodyNote() {
 }
 
 export function isMusicEnabled(): boolean {
-  return typeof localStorage !== 'undefined' && localStorage.getItem(MUSIC_KEY) === 'true'
+  return readStorage(MUSIC_KEY) === 'true'
 }
 
 export function setMusicEnabled(enabled: boolean) {
-  if (typeof localStorage !== 'undefined') localStorage.setItem(MUSIC_KEY, String(enabled))
+  writeStorage(MUSIC_KEY, String(enabled))
   if (melodyTimer !== undefined) window.clearInterval(melodyTimer)
   melodyTimer = undefined
 
