@@ -37,13 +37,7 @@ Không có cấu hình Firebase thì chế độ **Lì xì nhanh** vẫn hoạt 
 ## GitHub Pages
 
 1. Trong kho GitHub, mở **Settings → Pages** và chọn **Source: GitHub Actions**.
-2. Trong **Settings → Secrets and variables → Actions → Variables**, tạo các biến cấu hình công khai sau (không cần lưu chúng dưới dạng secret):
-   - `VITE_FIREBASE_API_KEY`
-   - `VITE_FIREBASE_AUTH_DOMAIN`
-   - `VITE_FIREBASE_PROJECT_ID`
-   - `VITE_FIREBASE_STORAGE_BUCKET`
-   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
-   - `VITE_FIREBASE_APP_ID`
+2. Cấu hình Firebase Web App (công khai, không phải bí mật) nằm trong `.env.production` và được Vite dùng khi build.
 3. Đẩy nhánh `main`; workflow sẽ build bằng Node.js 20 và triển khai thư mục `dist` lên GitHub Pages.
 
 Đường dẫn ứng dụng dùng HashRouter để hoạt động ổn định trên GitHub Pages tại `/lac-xi-web/`.
