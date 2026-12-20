@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import type { User } from 'firebase/auth'
 import { EnvelopeFan } from '../components/EnvelopeFan'
 import { Blossom } from '../components/TetArt'
-import { claimEnvelope, loadEvent, watchClaims, type EventClaim, type LuckyEvent } from '../lib/events'
+import { claimEnvelope, watchClaims, watchEvent, type EventClaim, type LuckyEvent } from '../lib/events'
 import { hasFirebaseConfig } from '../lib/firebase'
 import { formatMoney } from '../lib/envelopes'
 import { playFanSound } from '../lib/audio'
@@ -37,13 +37,25 @@ export function DrawPage({ user, authReady }: { user: User | null; authReady: bo
 
   useEffect(() => {
     let cancelled = false
-    let unsubscribe: (() => void) | undefined
+    let unsubscribeEvent: (() => void) | undefined
+    let unsubscribeClaims: (() => void) | undefined
+    let firstSnapshotReceived = false
     if (!hasFirebaseConfig()) return
 
-    void loadEvent(eventId)
-      .then((record) => {
+    const handleError = (cause: unknown) => {
+      if (cancelled) return
+      setError(cause instanceof Error ? cause.message : 'Không thể tải lượt lì xì.')
+      setLoadedEventId(eventId)
+    }
+
+    void watchEvent(
+      eventId,
+      (record) => {
         if (cancelled) return
         setEvent(record)
+        setLoadedEventId(eventId)
+        if (firstSnapshotReceived) return
+        firstSnapshotReceived = true
         setClaims([])
         setError('')
         setReadyToDraw(false)
@@ -51,18 +63,24 @@ export function DrawPage({ user, authReady }: { user: User | null; authReady: bo
           void watchClaims(eventId, (currentClaims) => setClaims(currentClaims))
             .then((stop) => {
               if (cancelled) stop()
-              else unsubscribe = stop
+              else unsubscribeClaims = stop
             })
-            .catch((cause) => setError(cause instanceof Error ? cause.message : 'Không thể tải kết quả.'))
+            .catch((cause) => {
+              if (!cancelled) setError(cause instanceof Error ? cause.message : 'Không thể tải kết quả.')
+            })
         }
+      },
+      handleError,
+    )
+      .then((stop) => {
+        if (cancelled) stop()
+        else unsubscribeEvent = stop
       })
-      .catch((cause) => setError(cause instanceof Error ? cause.message : 'Không thể tải lượt lì xì.'))
-      .finally(() => {
-        if (!cancelled) setLoadedEventId(eventId)
-      })
+      .catch(handleError)
     return () => {
       cancelled = true
-      unsubscribe?.()
+      unsubscribeEvent?.()
+      unsubscribeClaims?.()
     }
   }, [eventId])
 

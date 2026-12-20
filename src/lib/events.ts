@@ -66,6 +66,19 @@ export async function loadEvent(eventId: string): Promise<LuckyEvent | null> {
   return snapshot.exists() ? ({ id: snapshot.id, ...snapshot.data() } as LuckyEvent) : null
 }
 
+export async function watchEvent(
+  eventId: string,
+  callback: (event: LuckyEvent | null) => void,
+  onError?: (cause: Error) => void,
+): Promise<() => void> {
+  const { db, firestoreSdk } = await getFirebaseServices()
+  return firestoreSdk.onSnapshot(
+    firestoreSdk.doc(db, 'events', eventId),
+    (snapshot) => callback(snapshot.exists() ? ({ id: snapshot.id, ...snapshot.data() } as LuckyEvent) : null),
+    onError,
+  )
+}
+
 export async function watchClaims(
   eventId: string,
   callback: (claims: EventClaim[]) => void,
