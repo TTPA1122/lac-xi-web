@@ -130,7 +130,14 @@ export async function setEventStatus(eventId: string, status: 'open' | 'closed')
 
 export async function deleteEvent(eventId: string) {
   const { db, firestoreSdk } = await getFirebaseServices()
-  await firestoreSdk.deleteDoc(firestoreSdk.doc(db, 'events', eventId))
+  const eventRef = firestoreSdk.doc(db, 'events', eventId)
+  const claims = await firestoreSdk.getDocs(
+    firestoreSdk.collection(db, 'events', eventId, 'claims'),
+  )
+  const batch = firestoreSdk.writeBatch(db)
+  claims.docs.forEach((claim) => batch.delete(claim.ref))
+  batch.delete(eventRef)
+  await batch.commit()
 }
 
 function timestampValue(timestamp: unknown): number {
