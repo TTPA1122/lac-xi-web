@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { User } from 'firebase/auth'
 import { SetupForm, type SetupStart } from '../components/SetupForm'
 import { Blossom } from '../components/TetArt'
-import { createEvent, loadEvents, watchClaims, type LuckyEvent } from '../lib/events'
+import { createEvent, EVENT_RETENTION_DAYS, loadEvents, watchClaims, type LuckyEvent } from '../lib/events'
 import { hasFirebaseConfig, signInWithGoogle } from '../lib/firebase'
 import { expandEnvelopePool, formatMoney } from '../lib/envelopes'
 
@@ -115,6 +115,7 @@ export function HostPage({ user, authReady }: { user: User | null; authReady: bo
         <span className="eyebrow"><i /> GÓC CỦA NGƯỜI TRAO LỘC <i /></span>
         <h1>{creating ? 'Tạo lượt lì xì mới' : 'Những lượt lì xì của bạn'}</h1>
         <p>{creating ? 'Tạo một mùa xuân nho nhỏ cho gia đình và bạn bè.' : 'Quản lý các lượt lì xì và cùng mọi người đón lộc đầu năm.'}</p>
+        {!creating && <p><small>Lượt lì xì sẽ tự động xóa sau {EVENT_RETENTION_DAYS} ngày.</small></p>}
       </div>
 
       {error && <p className="form-error page-error" role="alert">{error}</p>}
