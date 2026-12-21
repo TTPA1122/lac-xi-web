@@ -117,9 +117,14 @@
 .money-input-wrap input { padding-right: 34px; }
 .money-input-wrap > span { position: absolute; right: 13px; color: #aa8b67; font-size: .85rem; font-weight: 600; }
 .budget-input { max-width: 250px; }
+.setup-mode-toggle { display: flex; width: fit-content; max-width: 100%; gap: 4px; margin: 14px 0 4px; padding: 4px; border: 1px solid #efe0ca; border-radius: 999px; background: #fff7e9; }
+.setup-mode-toggle button { min-height: 34px; padding: 0 13px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: #866e5b; cursor: pointer; font-size: .71rem; font-weight: 600; transition: .15s ease; }
+.setup-mode-toggle button:hover { color: #792c2b; }
+.setup-mode-toggle button[aria-pressed="true"] { border-color: #efdcc1; background: #fffdf9; color: #792e2b; box-shadow: 0 2px 7px rgba(105, 54, 29, .08); }
 .setup-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 27px 0 14px; }
 .setup-heading h2 { margin: 0 0 4px; color: #672b28; font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; font-weight: 600; }
 .setup-heading p { margin: 0; color: #948173; font-size: .75rem; }
+.random-count-field { max-width: 180px; }
 .add-row { min-height: 37px; padding: 0 13px; font-size: .72rem; white-space: nowrap; }
 .add-row span { font-size: 1.1rem; }
 .envelope-rows { display: grid; gap: 11px; }
