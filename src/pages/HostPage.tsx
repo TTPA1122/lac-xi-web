@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { User } from 'firebase/auth'
-import { SetupForm } from '../components/SetupForm'
+import { SetupForm, type SetupStart } from '../components/SetupForm'
 import { Blossom } from '../components/TetArt'
 import { createEvent, loadEvents, watchClaims, type LuckyEvent } from '../lib/events'
 import { hasFirebaseConfig, signInWithGoogle } from '../lib/firebase'
-import { expandEnvelopePool, formatMoney, type EnvelopeRow } from '../lib/envelopes'
+import { expandEnvelopePool, formatMoney } from '../lib/envelopes'
 
 function createdDate(value: unknown) {
   if (value && typeof value === 'object' && 'toDate' in value) {
@@ -55,7 +55,7 @@ export function HostPage({ user, authReady }: { user: User | null; authReady: bo
     }
   }, [user, configured])
 
-  async function startEvent(setup: { budget: number; rows: EnvelopeRow[] }, eventTitle: string) {
+  async function startEvent(setup: SetupStart, eventTitle: string) {
     if (!user) return
     setWorking(true)
     setError('')

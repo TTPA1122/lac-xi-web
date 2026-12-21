@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EnvelopeFan } from '../components/EnvelopeFan'
-import { SetupForm } from '../components/SetupForm'
+import { SetupForm, type SetupStart } from '../components/SetupForm'
 import { Blossom } from '../components/TetArt'
 import { playFanSound } from '../lib/audio'
-import { expandEnvelopePool, formatMoney, type EnvelopeRow } from '../lib/envelopes'
+import {
+  amountsToRows,
+  expandEnvelopePool,
+  formatMoney,
+  randomSplit,
+  type EnvelopeRow,
+} from '../lib/envelopes'
 import { shuffle } from '../lib/random'
 import { readStorage, removeStorage, writeStorage } from '../lib/storage'
 
@@ -17,6 +23,7 @@ type QuickDraw = {
 type QuickSession = {
   budget: number
   rows: EnvelopeRow[]
+  randomCount?: number
   pool: number[]
   remaining: number[]
   draws: QuickDraw[]
@@ -48,9 +55,19 @@ export function QuickPage() {
     if (session) writeStorage(STORAGE_KEY, JSON.stringify(session))
   }, [session])
 
-  function startSession({ budget, rows }: { budget: number; rows: EnvelopeRow[] }) {
+  function startSession(setup: SetupStart) {
+    const rows = setup.randomCount
+      ? amountsToRows(randomSplit(setup.budget, setup.randomCount))
+      : setup.rows
     const pool = shuffle(expandEnvelopePool(rows))
-    setSession({ budget, rows, pool, remaining: pool.map((_, index) => index), draws: [] })
+    setSession({
+      budget: setup.budget,
+      rows,
+      randomCount: setup.randomCount,
+      pool,
+      remaining: pool.map((_, index) => index),
+      draws: [],
+    })
     setSummaryVisible(false)
     playFanSound()
   }
