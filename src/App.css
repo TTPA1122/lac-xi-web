@@ -151,6 +151,9 @@
 .setup-submit { width: 100%; margin-top: 19px; }
 
 .quick-draw-panel { text-align: center; }
+.quick-draw-toolbar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.quick-draw-toolbar .draw-count { margin: 0; }
+.quick-draw-toolbar .quick-reset { min-height: 36px; padding: 0 14px; font-size: .72rem; }
 .draw-count { width: fit-content; margin: 0 auto 8px; padding: 8px 16px; border: 1px solid #ecdcbf; border-radius: 999px; background: #fff5e3; color: #8b6845; font-size: .79rem; }
 .draw-count strong { color: #8d2227; font-size: .93rem; }
 .count-icon { margin-right: 5px; color: #c9903b; }
@@ -360,7 +363,6 @@ tfoot th { color: #7a2c2b; background: #fffaf0; }
   .setup-summary strong { font-size: .78rem; }
   .fan-stage { width: 100%; }
   .fan-table-edge { width: 100%; }
-  .quick-draw-panel .draw-count { margin-bottom: 3px; }
   .draw-hint { margin-top: 10px; }
   .quick-bottom-note { margin-top: 18px; font-size: .68rem; }
   .summary-card { padding: 25px 15px; border-radius: 19px; }

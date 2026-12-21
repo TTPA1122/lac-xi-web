@@ -133,7 +133,18 @@ export function QuickPage() {
         </section>
       ) : session && (
         <section className="quick-draw-panel">
-          <div className="draw-count"><span className="count-icon">✿</span> Còn <strong>{session.remaining.length}</strong> bao</div>
+          <div className="quick-draw-toolbar">
+            <div className="draw-count"><span className="count-icon">✿</span> Còn <strong>{session.remaining.length}</strong> bao</div>
+            <button
+              className="button button-outline quick-reset"
+              type="button"
+              onClick={() => {
+                if (window.confirm('Kết thúc lượt lì xì này và thiết lập lại?')) resetSession()
+              }}
+            >
+              ↺ Thiết lập lại
+            </button>
+          </div>
           <EnvelopeFan
             cards={remainingCards}
             onPick={drawCard}
